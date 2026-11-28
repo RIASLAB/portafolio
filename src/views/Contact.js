@@ -9,7 +9,7 @@ function Contact() {
       <PageTitle
         eyebrow="Hablemos"
         title="Chat y contacto"
-        subtitle="Pregúntale al asistente de IA sobre mi trabajo o déjame tus datos y te contacto."
+        subtitle="Pregúntale al asistente de IA sobre nuestro trabajo o déjanos tus datos y te contactamos."
       />
       <div className="contact-layout">
         <ChatBox />

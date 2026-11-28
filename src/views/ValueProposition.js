@@ -23,7 +23,7 @@ function ValueProposition() {
       {/* Sección secundaria: forma de trabajo y entregables */}
       <section className="section section--alt">
         <div className="container">
-          <h2 className="section__heading">Cómo trabajo</h2>
+          <h2 className="section__heading">Cómo trabajamos</h2>
           <div className="grid grid--4">
             {pasos.map((paso) => (
               <article key={paso.n} className="card card--hover">

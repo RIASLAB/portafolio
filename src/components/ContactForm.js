@@ -59,7 +59,7 @@ function ContactForm() {
       <section className="card contact contact--done">
         <FaCheckCircle className="contact__success-icon" />
         <h2>¡Gracias, {nombreEnviado}!</h2>
-        <p className="muted">Recibí tu información correctamente. Te responderé pronto a tu correo.</p>
+        <p className="muted">Recibimos tu información correctamente. Te responderemos pronto a tu correo.</p>
         <button type="button" className="btn" onClick={() => setNombreEnviado('')}>
           Enviar otro mensaje
         </button>
