@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import { PortfolioContext } from '../context/PortfolioContext';
 import { CATEGORIAS } from '../data/projects';
 import { PROYECTOS_POR_PAGINA } from '../config';
@@ -10,11 +11,18 @@ import ProjectSidebar from '../components/ProjectSidebar';
 import Pagination from '../components/Pagination';
 
 // Vista de proyectos: filtros + lista paginada + sidebar de detalle.
+//
+// Ruta dinámica /proyectos/:id (React Router): el proyecto seleccionado
+// se lee de la URL con useParams, así el detalle se puede compartir con un enlace.
 function Projects() {
   const { projects, loading, error } = useContext(PortfolioContext);
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
   const [pagina, setPagina] = useState(1);
-  const [seleccionado, setSeleccionado] = useState(null);
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  // Proyecto abierto en el sidebar según la URL (o null si no hay :id).
+  const seleccionado = id ? projects.find((proyecto) => String(proyecto.id) === id) || null : null;
 
   // 1. Filtrar → 2. Paginar (10 por página).
   const filtrados = filtrarProyectos(projects, filtros);
@@ -35,12 +43,14 @@ function Projects() {
     window.scrollTo(0, 0);
   }
 
+  // Abrir el detalle = ir a la ruta dinámica del proyecto.
   function handleSeleccionar(proyecto) {
-    setSeleccionado(proyecto);
+    navigate('/proyectos/' + proyecto.id);
   }
 
+  // Cerrar el detalle = volver a /proyectos.
   function handleCerrarDetalle() {
-    setSeleccionado(null);
+    navigate('/proyectos');
   }
 
   return (
@@ -57,6 +67,11 @@ function Projects() {
       {loading && <p className="empty-state">Cargando proyectos…</p>}
 
       {error && <p className="alert alert--error">{error}</p>}
+
+      {/* La URL tiene un id que no existe */}
+      {!loading && id && seleccionado === null && (
+        <p className="alert alert--error">No existe un proyecto con el id #{id}.</p>
+      )}
 
       {!loading && !error && (
         <>
