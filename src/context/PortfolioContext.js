@@ -1,19 +1,21 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useEffect, useReducer, useState } from 'react';
 import { fetchProjects } from '../services/projectService';
 import { STORAGE_CHAT, STORAGE_CONTACTOS } from '../config';
+import { chatReducer, cargarHistorial } from '../reducers/chatReducer';
 
 // ─────────────────────────────────────────────────────────────
 // Gestión de estado global con useContext.
 //
 // Evita pasar props de componente en componente ("prop drilling").
 // Comparte con todas las vistas:
-//   - vista, navegar            → qué vista se muestra (navbar y botones)
 //   - projects, loading, error  → proyectos cargados con fetch
-//   - chatHistory               → historial del chat (se guarda en localStorage)
+//   - chatHistory               → historial del chat (useReducer + localStorage)
 //   - contactos                 → envíos del formulario (se guarda en localStorage)
 //
 // Uso en cualquier componente:
-//   const { projects, navegar } = useContext(PortfolioContext);
+//   const { projects, loading } = useContext(PortfolioContext);
+//
+// La navegación entre vistas la hace React Router (ver index.js y App.js).
 // ─────────────────────────────────────────────────────────────
 
 export const PortfolioContext = createContext(null);
@@ -33,13 +35,14 @@ function nuevoId() {
 }
 
 export function PortfolioProvider(props) {
-  const [vista, setVista] = useState('inicio');
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // El valor inicial se lee de localStorage, así el historial sobrevive a una recarga.
-  const [chatHistory, setChatHistory] = useState(() => leerGuardado(STORAGE_CHAT, []));
+  // Historial del chat con useReducer. El tercer argumento (init) lee lo guardado
+  // en localStorage, así el historial sobrevive a una recarga.
+  const [chatHistory, dispatchChat] = useReducer(chatReducer, STORAGE_CHAT, cargarHistorial);
+  // Los contactos se leen igual de localStorage (valor inicial con función).
   const [contactos, setContactos] = useState(() => leerGuardado(STORAGE_CONTACTOS, []));
 
   // ── Carga de información con useEffect ──
@@ -73,21 +76,13 @@ export function PortfolioProvider(props) {
     localStorage.setItem(STORAGE_CONTACTOS, JSON.stringify(contactos));
   }, [contactos]);
 
-  // Cambia de vista y sube al inicio de la página.
-  function navegar(nuevaVista) {
-    setVista(nuevaVista);
-    window.scrollTo(0, 0);
-  }
-
   function addChatMessage(mensaje) {
     const nuevo = { ...mensaje, id: nuevoId(), fecha: new Date().toISOString() };
-    // Forma con función (anterior) => nuevo: no se pierden mensajes
-    // cuando se agregan dos seguidos (pregunta y respuesta).
-    setChatHistory((anterior) => [...anterior, nuevo]);
+    dispatchChat({ type: 'agregar_mensaje', mensaje: nuevo });
   }
 
   function clearChat() {
-    setChatHistory([]);
+    dispatchChat({ type: 'borrar_historial' });
   }
 
   function addContacto(datos) {
@@ -96,8 +91,6 @@ export function PortfolioProvider(props) {
   }
 
   const value = {
-    vista,
-    navegar,
     projects,
     loading,
     error,
