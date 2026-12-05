@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { FaArrowRight, FaEnvelope } from 'react-icons/fa';
+import { Link } from 'react-router';
 import { PortfolioContext } from '../context/PortfolioContext';
 import { equipo, integrantes } from '../data/profile';
 import { stack, experiencias } from '../data/stack';
@@ -7,7 +8,7 @@ import SocialLinks from '../components/SocialLinks';
 
 // Vista de Presentación y Biografía del equipo.
 function Home() {
-  const { projects, loading, navegar } = useContext(PortfolioContext);
+  const { projects, loading } = useContext(PortfolioContext);
 
   // Cifras calculadas a partir de los datos (no escritas a mano).
   const cifras = [
@@ -27,14 +28,14 @@ function Home() {
             <p className="hero__role gradient-text">{equipo.titulo}</p>
             <p className="hero__desc">{equipo.descripcion}</p>
 
-            {/* Botones de call to action */}
+            {/* Botones de call to action (Link de React Router) */}
             <div className="hero__cta">
-              <button type="button" className="btn btn--lg" onClick={() => navegar('proyectos')}>
+              <Link to="/proyectos" className="btn btn--lg">
                 Ver proyectos <FaArrowRight size={14} />
-              </button>
-              <button type="button" className="btn btn--lg btn--ghost" onClick={() => navegar('contacto')}>
+              </Link>
+              <Link to="/contacto" className="btn btn--lg btn--ghost">
                 <FaEnvelope size={14} /> Contáctanos
-              </button>
+              </Link>
             </div>
 
             <div className="hero__stats">

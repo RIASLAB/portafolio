@@ -3,13 +3,13 @@
 // Cambiar un valor aquí lo cambia en todo el proyecto.
 // ─────────────────────────────────────────────────────────────
 
-// Vistas de la aplicación. El "id" se guarda en el estado (useState) de la vista actual.
+// Vistas de la aplicación y su ruta (React Router). Se usan en el Navbar y el Footer.
 export const VISTAS = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'proyectos', label: 'Proyectos' },
-  { id: 'stack', label: 'Stack y estudios' },
-  { id: 'contacto', label: 'Chat y contacto' },
-  { id: 'propuesta', label: 'Propuesta de valor' },
+  { id: 'inicio', label: 'Inicio', ruta: '/' },
+  { id: 'proyectos', label: 'Proyectos', ruta: '/proyectos' },
+  { id: 'stack', label: 'Stack y estudios', ruta: '/stack' },
+  { id: 'contacto', label: 'Chat y contacto', ruta: '/contacto' },
+  { id: 'propuesta', label: 'Propuesta de valor', ruta: '/propuesta' },
 ];
 
 // Vista de proyectos.
