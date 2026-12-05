@@ -1,13 +1,11 @@
-import { useContext } from 'react';
 import { FaMapMarkerAlt } from 'react-icons/fa';
-import { PortfolioContext } from '../context/PortfolioContext';
+import { Link } from 'react-router';
 import { VISTAS } from '../config';
 import SocialLinks from './SocialLinks';
 
 // Footer con información de resumen, secciones y redes de cada integrante.
 // Props: equipo (datos generales), integrantes (arreglo con los datos de cada uno).
 function Footer(props) {
-  const { navegar } = useContext(PortfolioContext);
   const anio = new Date().getFullYear();
   const secciones = VISTAS.slice(1); // todas menos "Inicio"
 
@@ -27,9 +25,7 @@ function Footer(props) {
           <ul className="footer__links">
             {secciones.map((item) => (
               <li key={item.id}>
-                <button type="button" onClick={() => navegar(item.id)}>
-                  {item.label}
-                </button>
+                <Link to={item.ruta}>{item.label}</Link>
               </li>
             ))}
           </ul>

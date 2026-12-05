@@ -1,11 +1,10 @@
-import { useContext, useState } from 'react';
+import { useContext, useReducer } from 'react';
 import { FaCheckCircle, FaPaperPlane } from 'react-icons/fa';
 import { PortfolioContext } from '../context/PortfolioContext';
 import { esEntradaPermitida, esValido, validarContacto } from '../utils/validaciones';
 import { LIMITES_FORMULARIO } from '../config';
+import { contactoReducer, ESTADO_INICIAL_CONTACTO } from '../reducers/contactoReducer';
 import Input from './Input';
-
-const FORM_INICIAL = { nombre: '', apellidos: '', correo: '', telefono: '', descripcion: '' };
 
 // Formulario de contacto.
 // Reglas (ver utils/validaciones.js):
@@ -14,13 +13,15 @@ const FORM_INICIAL = { nombre: '', apellidos: '', correo: '', telefono: '', desc
 //   - Teléfono: solo números.
 //   - Todos los campos son obligatorios.
 //
+// Estado: un solo useReducer con los campos, los errores y la confirmación
+// (ver reducers/contactoReducer.js). Cada cambio se hace con dispatch({ type: ... }).
+//
 // Seguridad: estos datos personales NUNCA se envían al modelo de IA
 // (se evita la fuga de datos / data leakage vista en clase).
 function ContactForm() {
   const { addContacto } = useContext(PortfolioContext);
-  const [form, setForm] = useState(FORM_INICIAL); // un objeto con todos los campos
-  const [errores, setErrores] = useState({});
-  const [nombreEnviado, setNombreEnviado] = useState(''); // nombre de quien envió
+  const [state, dispatch] = useReducer(contactoReducer, ESTADO_INICIAL_CONTACTO);
+  const { form, errores, nombreEnviado } = state;
 
   // Un solo manejador para todos los campos, usando el atributo "name" del input.
   function handleChange(evento) {
@@ -29,19 +30,18 @@ function ContactForm() {
     // Bloquea mientras se escribe lo que no se permite (números en el nombre, letras en el teléfono...).
     if (!esEntradaPermitida(name, value)) return;
 
-    setForm({ ...form, [name]: value });
-
-    // Si el campo tenía error, se borra apenas el usuario lo corrige.
-    if (errores[name]) setErrores({ ...errores, [name]: undefined });
+    // Guarda el valor y borra el error de ese campo (si lo tenía).
+    dispatch({ type: 'cambiar_campo', campo: name, valor: value });
   }
 
   function handleSubmit(evento) {
     evento.preventDefault();
 
     const nuevosErrores = validarContacto(form);
-    setErrores(nuevosErrores);
 
     if (!esValido(nuevosErrores)) {
+      dispatch({ type: 'mostrar_errores', errores: nuevosErrores });
+
       // Lleva el cursor al primer campo con error (manipulación del DOM).
       const primerCampo = Object.keys(nuevosErrores)[0];
       document.getElementById('campo-' + primerCampo).focus();
@@ -49,8 +49,7 @@ function ContactForm() {
     }
 
     addContacto({ ...form, correo: form.correo.trim() });
-    setNombreEnviado(form.nombre.trim());
-    setForm(FORM_INICIAL);
+    dispatch({ type: 'enviado', nombre: form.nombre.trim() });
   }
 
   // Renderizado condicional: si ya se envió, se muestra el mensaje de confirmación.
@@ -60,7 +59,7 @@ function ContactForm() {
         <FaCheckCircle className="contact__success-icon" />
         <h2>¡Gracias, {nombreEnviado}!</h2>
         <p className="muted">Recibimos tu información correctamente. Te responderemos pronto a tu correo.</p>
-        <button type="button" className="btn" onClick={() => setNombreEnviado('')}>
+        <button type="button" className="btn" onClick={() => dispatch({ type: 'nuevo_mensaje' })}>
           Enviar otro mensaje
         </button>
       </section>

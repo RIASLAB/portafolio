@@ -216,6 +216,7 @@ main {
   color: #fff;
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
   transition:
     transform 0.15s,
     box-shadow 0.15s,
@@ -372,6 +373,7 @@ main {
   border: 0;
   cursor: pointer;
   font-size: 1rem;
+  text-decoration: none;
 }
 
 .logo__badge {
@@ -400,6 +402,7 @@ main {
   border: 0;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 
 .nav__link:hover {
@@ -483,7 +486,7 @@ main {
   gap: 0.4rem;
 }
 
-.footer__links button {
+.footer__links a {
   color: var(--text);
   background: none;
   border: 0;
@@ -492,7 +495,7 @@ main {
   font-size: 0.95rem;
 }
 
-.footer__links button:hover {
+.footer__links a:hover {
   color: var(--primary-2);
 }
 
@@ -1550,4 +1553,25 @@ main {
   .hero__media--duo .hero__img + .hero__img {
     margin-top: 40px;
   }
+}
+
+/* Página 404 (ruta no encontrada) */
+.not-found {
+  text-align: center;
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.not-found__code {
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.not-found__actions {
+  justify-content: center;
 }

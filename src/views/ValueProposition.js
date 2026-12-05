@@ -1,13 +1,10 @@
-import { useContext } from 'react';
-import { PortfolioContext } from '../context/PortfolioContext';
+import { Link } from 'react-router';
 import PageTitle from '../components/PageTitle';
 import Carousel from '../components/Carousel';
 import { slides, pasos, entregables } from '../data/propuesta';
 
 // Vista de propuesta de valor (abierta a la creatividad).
 function ValueProposition() {
-  const { navegar } = useContext(PortfolioContext);
-
   return (
     <>
       {/* Sección principal: carrusel */}
@@ -45,9 +42,9 @@ function ValueProposition() {
 
           <div className="cta-banner">
             <h3>¿Tienes un proceso que se podría automatizar?</h3>
-            <button type="button" className="btn btn--lg" onClick={() => navegar('contacto')}>
+            <Link to="/contacto" className="btn btn--lg">
               Hablemos
-            </button>
+            </Link>
           </div>
         </div>
       </section>
