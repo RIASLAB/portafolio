@@ -25,7 +25,7 @@ Tecnología en Sistemas de Información
 
 Portafolio web del equipo **Jhon Riascos & Luis Majin**, que combina desarrollo de software, infraestructura TI y ciberseguridad. Presenta a los dos integrantes, sus proyectos, su stack tecnológico y su experiencia. Además incluye un **asistente virtual con inteligencia artificial** (Google Gemini) que responde preguntas de los visitantes, y un formulario de contacto.
 
-Es una aplicación de una sola página (SPA) hecha en **React** con la plantilla de **CodeSandbox** (`react-scripts`). Tiene 5 vistas, estado global con **useContext** y datos cargados con **fetch** desde un archivo JSON.
+Es una aplicación de una sola página (SPA) hecha en **React** con la plantilla de **CodeSandbox** (`react-scripts`). Tiene 5 vistas con **React Router** (cada una con su propia URL), estado global con **useContext**, estados complejos con **useReducer** y datos cargados con **fetch** desde un archivo JSON.
 
 ### Distribución del trabajo
 
@@ -85,6 +85,7 @@ Crea la carpeta `build/`, que se puede publicar en Vercel o en cualquier hosting
 |---|---|
 | `react`, `react-dom` | Librería de interfaces y renderizado en el navegador |
 | `react-scripts` | Plantilla de React (servidor de desarrollo y compilación) |
+| `react-router` | Enrutamiento: `BrowserRouter`, `Routes`, `Route`, `NavLink`, `Link`, `useParams`, `useNavigate` |
 | `react-icons` | Íconos Font Awesome 5 (`react-icons/fa`) |
 
 > ⚠️ **Seguridad:** el archivo `.env` está en `.gitignore` y **nunca se sube** al repositorio. Cada integrante usa su propia API key.
@@ -93,7 +94,17 @@ Crea la carpeta `build/`, que se puede publicar en Vercel o en cualquier hosting
 
 ## 3. Descripción de las vistas y listado de requerimientos
 
-La navegación se hace con un **navbar** fijo en la parte superior; en celular se convierte en un menú desplegable. Todas las vistas comparten el **footer**.
+La navegación se hace con **React Router** y un **navbar** fijo en la parte superior (en celular se convierte en un menú desplegable). Todas las vistas comparten el **footer**.
+
+| Ruta | Vista |
+|---|---|
+| `/` | Presentación y biografía |
+| `/proyectos` | Proyectos |
+| `/proyectos/:id` | Proyectos con el detalle del proyecto abierto (ruta dinámica) |
+| `/stack` | Stack tecnológico y estudios |
+| `/contacto` | Chat y formulario de contacto |
+| `/propuesta` | Propuesta de valor |
+| cualquier otra | Página de error 404 personalizada (`views/NotFound.js`) |
 
 ### 3.1 Vista de Presentación y Biografía (`views/Home.js`)
 
@@ -123,9 +134,9 @@ La navegación se hace con un **navbar** fijo en la parte superior; en celular s
 | 1 | Cargar la información de los proyectos | ✅ | `fetch('/data/projects.json')` con `async/await`, desde un `useEffect` del Context |
 | 2 | Lista de proyectos con paginación de 10 por página | ✅ | `Pagination.js` + funciones `paginar()` y `totalPaginas()` |
 | 3 | Cada tarjeta muestra 5 propiedades obligatorias | ✅ | Título, categoría, tecnología, año y estado (`ProjectCard.js`) |
-| 4 | Botón "Ver detalle" con los 8 atributos en un sidebar | ✅ | `ProjectSidebar.js`: id, título, categoría, tecnología, año, estado, descripción y enlace |
+| 4 | Botón "Ver detalle" con los 8 atributos en un sidebar | ✅ | `ProjectSidebar.js`: id, título, categoría, tecnología, año, estado, descripción y enlace. Abre la ruta dinámica `/proyectos/:id` (se lee con `useParams`) |
 | 5 | Filtro por 2 atributos, uno de ellos con selector | ✅ | **Categoría** (selector) y **tecnología o nombre** (texto); además, filtro por **integrante** |
-| 6 | Botones **Filtrar** y **Limpiar filtros** | ✅ | `ProjectFilters.js` |
+| 6 | Botones **Filtrar** y **Limpiar filtros** | ✅ | `ProjectFilters.js`; filtros y página se manejan con `useReducer` (`reducers/proyectosReducer.js`) |
 
 ### 3.3 Vista de Stack Tecnológico y Estudios (`views/Stack.js`)
 
@@ -182,15 +193,16 @@ portafolio/
 │   ├── data/projects.json         Datos de los proyectos (se cargan con fetch)
 │   └── img/                       Fotos del equipo, portadas y logos
 ├── src/
-│   ├── index.js                   Punto de entrada: monta <App /> en el DOM
-│   ├── App.js                     Componente raíz: Provider, navbar, vista actual y footer
+│   ├── index.js                   Punto de entrada: monta <App /> dentro de <BrowserRouter>
+│   ├── App.js                     Componente raíz: Provider, navbar, rutas (Routes) y footer
 │   ├── styles.css                 Estilos y línea de diseño
 │   ├── config.js                  Configuración central
-│   ├── context/                   Estado global
+│   ├── context/                   Estado global (useContext)
+│   ├── reducers/                  Funciones reductoras (useReducer)
 │   ├── services/                  Comunicación con datos externos
 │   ├── utils/                     Funciones de JavaScript reutilizables
 │   ├── data/                      Contenido del portafolio
-│   ├── views/                     Las 5 vistas
+│   ├── views/                     Las 5 vistas y la página 404
 │   └── components/                Componentes reutilizables
 ├── .env.example                   Plantilla de variables de entorno
 └── package.json                   Dependencias y scripts
@@ -200,21 +212,23 @@ portafolio/
 
 | Parte | Archivo(s) | Características |
 |---|---|---|
-| **Componente raíz** | `App.js` | Envuelve la app con el `PortfolioProvider` y decide qué vista mostrar con **renderizado condicional** según el estado `vista` |
-| **Estado global** | `context/PortfolioContext.js` | Usa `createContext` / `useContext`. Guarda la vista actual, los proyectos, el historial del chat y los contactos. Carga los proyectos al montar (`useEffect` con `[]`) y guarda el chat en `localStorage` cada vez que cambia |
-| **Configuración** | `config.js` | Vistas del navbar, proyectos por página (10), claves de `localStorage`, límites del formulario y configuración de la IA (modelo, temperatura, tokens) |
+| **Enrutamiento** | `index.js`, `App.js` | `BrowserRouter` envuelve la app. `Routes` / `Route` definen las rutas (con rutas anidadas, la ruta dinámica `proyectos/:id` y `path="*"` para el 404). Un `useEffect` con `useLocation` sube al inicio cada vez que cambia la ruta |
+| **Componente raíz** | `App.js` | Envuelve la app con el `PortfolioProvider` (useContext) y muestra navbar, rutas y footer |
+| **Estado global** | `context/PortfolioContext.js` | Usa `createContext` / `useContext`. Guarda los proyectos, el historial del chat y los contactos. El historial usa `useReducer` con función de inicialización (`init`) que lo lee de `localStorage`. Carga los proyectos al montar (`useEffect` con `[]`) y guarda el chat en `localStorage` cada vez que cambia |
+| **Reductores** | `reducers/proyectosReducer.js`, `contactoReducer.js`, `chatReducer.js` | Funciones `reducer(state, action)` con `switch (action.type)` y `default: return state`. Los componentes cambian el estado con `dispatch({ type: ... })` |
+| **Configuración** | `config.js` | Vistas y rutas del navbar, proyectos por página (10), claves de `localStorage`, límites del formulario y configuración de la IA (modelo, temperatura, tokens) |
 | **Servicio de proyectos** | `services/projectService.js` | `fetchProjects()`: petición `fetch` al JSON, conversión con `response.json()` y manejo de errores |
 | **Servicio de IA** | `services/aiService.js` | Arma el prompt (framework RTCF), recorta el historial, hace el `POST` a la API de Gemini y devuelve la respuesta. Si no hay API key, responde en modo demo con una Promesa |
 | **Funciones** | `utils/funciones.js` | Filtrado de proyectos (sin importar tildes ni mayúsculas), paginación, iniciales y textos para clases CSS |
 | **Validaciones** | `utils/validaciones.js` | Expresiones regulares para letras, números y correo; validación completa del formulario |
 | **Datos** | `data/profile.js`, `stack.js`, `propuesta.js`, `projects.js` | Contenido del portafolio separado del código: perfiles, biografías, stack, experiencia, certificaciones, carrusel y categorías |
-| **Navbar / Footer** | `components/Navbar.js`, `Footer.js` | Navegación entre vistas con el Context; menú desplegable en celular; redes de cada integrante |
+| **Navbar / Footer** | `components/Navbar.js`, `Footer.js` | Navegación con `NavLink` (resalta la opción activa con `isActive`) y `Link`; menú desplegable en celular; redes de cada integrante |
 | **Tarjetas y listas** | `ProjectCard.js`, `Timeline.js`, `SocialLinks.js`, `PageTitle.js` | Componentes que reciben datos por **props** y los pintan con `map()` |
-| **Filtros y paginación** | `ProjectFilters.js`, `Pagination.js` | Estado local con `useState`, eventos `onChange` / `onSubmit` y funciones callback del padre |
+| **Filtros y paginación** | `ProjectFilters.js`, `Pagination.js` | Eventos `onChange` / `onSubmit` y funciones callback que hacen `dispatch` en el `useReducer` de la vista |
 | **Detalle (sidebar)** | `ProjectSidebar.js` | Panel lateral con los 8 atributos. Con `useEffect` agrega el evento de la tecla Escape al abrir y lo quita al cerrar (limpieza) |
 | **Carrusel** | `Carousel.js` | `setInterval` dentro de `useEffect`, con `clearInterval` en la limpieza; se pausa con `onMouseEnter` |
 | **Chat** | `ChatBox.js`, `ChatMessage.js` | Envío con `async/await`, indicador de "escribiendo", manejo de errores e historial persistente |
-| **Formulario** | `ContactForm.js`, `Input.js` | Un solo `handleChange` para todos los campos, bloqueo de caracteres en tiempo real y confirmación con renderizado condicional |
+| **Formulario** | `ContactForm.js`, `Input.js` | Un solo `useReducer` para campos, errores y confirmación (en lugar de varios `useState`); un solo `handleChange` para todos los campos, bloqueo de caracteres en tiempo real y confirmación con renderizado condicional |
 | **Estilos** | `styles.css` | Variables CSS (colores, espacios, radios), diseño responsive y tema oscuro |
 
 ### 4.3 Conceptos aplicados
@@ -223,7 +237,8 @@ portafolio/
 |---|---|---|
 | **JavaScript** | Funciones y arrow functions, arreglos (`map`, `filter`, `slice`), objetos (spread, desestructuración), condicionales y bucles, eventos, DOM, callbacks | `utils/`, componentes |
 | **Asincronía** | Promesas, `async/await`, `.then().catch().finally()`, API, JSON y `fetch` | `services/`, `context/` |
-| **React** | JSX, componentes, props, `useState`, `useEffect` (montaje, actualización y desmontaje), `useContext`, renderizado condicional, listas con `key` | Toda la carpeta `src/` |
+| **React** | JSX, componentes, props, `useState`, `useEffect` (montaje, actualización y desmontaje), `useContext`, `useReducer`, renderizado condicional, listas con `key` | Toda la carpeta `src/` |
+| **Routing** | React Router: `BrowserRouter`, `Routes`, `Route`, rutas anidadas, ruta dinámica con `useParams`, `NavLink`, `Link`, `useNavigate`, página de error personalizada | `index.js`, `App.js`, `Navbar.js`, `Projects.js`, `NotFound.js` |
 
 ---
 
@@ -255,7 +270,16 @@ El system prompt (`construirSystemPrompt()` en `src/services/aiService.js`) usa 
 ## 6. Gestión del código con Git
 
 - **Repositorio:** <https://github.com/RIASLAB/portafolio>
-- **Trabajo en equipo:** los dos integrantes trabajan sobre la rama `main` con commits alternados. Cada uno hace commits desde su propia cuenta, con las partes que le corresponden según la distribución del trabajo.
+- **Trabajo en equipo:** los dos integrantes hacen commits alternados, cada uno desde su propia cuenta y con las partes que le corresponden según la distribución del trabajo.
+- **Ramas:** la base del proyecto se construyó en `main`. La migración a React Router y useReducer se hizo en la rama `feature/router-reducer`, donde trabajaron los dos, y luego se unió a `main` con `git merge`:
+  ```bash
+  git checkout -b feature/router-reducer   # crear la rama y cambiarse a ella
+  git push -u origin feature/router-reducer
+  # ... commits de los dos integrantes ...
+  git checkout main
+  git merge --no-ff feature/router-reducer # unir la rama a main (con commit de merge)
+  git push
+  ```
 - **Flujo de trabajo:** `git pull` → cambios → `git add .` → `git commit -m "mensaje descriptivo"` → `git push`.
 - **Convención de mensajes:** verbo en infinitivo y descripción corta del cambio (por ejemplo, *"Agregar detalle de proyecto en sidebar"*).
 - **Archivos excluidos** (`.gitignore`): `node_modules/`, `build/` y `.env`.
