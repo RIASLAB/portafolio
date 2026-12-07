@@ -35,6 +35,11 @@ export const IA_CONFIG = {
   temperatura: 0.5,
 };
 
+// Envío del formulario de contacto por WhatsApp (enlace oficial "click to chat": https://wa.me).
+// Número en formato internacional, solo dígitos y sin "+" (Colombia: 57 + celular, ej. 573001234567).
+// Si no hay número en el .env, el formulario funciona en "modo demo" (solo guarda en localStorage).
+export const WHATSAPP_NUMERO = (process.env.REACT_APP_WHATSAPP_NUMERO || '').replace(/\D/g, '');
+
 // Formulario de contacto.
 export const LIMITES_FORMULARIO = {
   maxNombre: 20,

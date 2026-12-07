@@ -58,12 +58,14 @@ Según el diagrama del proyecto final:
    ```bash
    npm install
    ```
-3. **Configurar la API key de la IA**: copiar el archivo `.env.example`, renombrar la copia a `.env` y escribir la clave:
+3. **Configurar el archivo `.env`**: copiar el archivo `.env.example`, renombrar la copia a `.env` y escribir los datos:
    ```env
    REACT_APP_GEMINI_API_KEY=tu_api_key
    REACT_APP_GEMINI_MODEL=gemini-3.1-flash-lite
+   REACT_APP_WHATSAPP_NUMERO=573001234567
    ```
-   Este paso es opcional: sin API key, el chat funciona en **modo demo** con respuestas simuladas.
+   - `REACT_APP_GEMINI_API_KEY`: para el chat con IA. Sin ella, el chat funciona en **modo demo** con respuestas simuladas.
+   - `REACT_APP_WHATSAPP_NUMERO`: número que recibe los mensajes del formulario de contacto, en formato internacional y sin `+` (Colombia: `57` + celular). Sin él, el formulario funciona en **modo demo** (solo guarda los datos en el navegador).
 4. **Ejecutar el proyecto**
    ```bash
    npm start
@@ -166,7 +168,7 @@ La navegación se hace con **React Router** y un **navbar** fijo en la parte sup
 | 6 | Correo con formato válido | ✅ | Expresión regular en `validaciones.js` |
 | 7 | Teléfono: solo números | ✅ | Se bloquean letras mientras se escribe |
 | 8 | Todos los campos obligatorios | ✅ | Mensaje de error por campo |
-| 9 | Botón para enviar la información | ✅ | **Enviar información** |
+| 9 | Botón para enviar la información | ✅ | **Enviar por WhatsApp**: abre WhatsApp con el mensaje ya escrito usando el enlace `https://wa.me/<número>?text=<mensaje>` (`services/whatsappService.js`) |
 | 10 | Mensaje de confirmación | ✅ | "¡Gracias, {nombre}!" |
 
 ### 3.5 Vista de Propuesta de Valor (`views/ValueProposition.js`)
@@ -219,6 +221,7 @@ portafolio/
 | **Reductores** | `reducers/proyectosReducer.js`, `contactoReducer.js`, `chatReducer.js` | Funciones `reducer(state, action)` con `switch (action.type)` y `default: return state`. Los componentes cambian el estado con `dispatch({ type: ... })` |
 | **Configuración** | `config.js` | Vistas y rutas del navbar, proyectos por página (10), claves de `localStorage`, límites del formulario y configuración de la IA (modelo, temperatura, tokens) |
 | **Servicio de proyectos** | `services/projectService.js` | `fetchProjects()`: petición `fetch` al JSON, conversión con `response.json()` y manejo de errores |
+| **Servicio de WhatsApp** | `services/whatsappService.js` | Arma el mensaje con los datos del formulario, lo codifica con `encodeURIComponent` y abre el enlace oficial `wa.me` en una pestaña nueva. Si no hay número en el `.env`, funciona en modo demo |
 | **Servicio de IA** | `services/aiService.js` | Arma el prompt (framework RTCF), recorta el historial, hace el `POST` a la API de Gemini y devuelve la respuesta. Si no hay API key, responde en modo demo con una Promesa |
 | **Funciones** | `utils/funciones.js` | Filtrado de proyectos (sin importar tildes ni mayúsculas), paginación, iniciales y textos para clases CSS |
 | **Validaciones** | `utils/validaciones.js` | Expresiones regulares para letras, números y correo; validación completa del formulario |
@@ -298,6 +301,7 @@ Después del primer avance, el proyecto se actualizó con los temas vistos en la
 | **Ruta dinámica del detalle** | El proyecto seleccionado se guardaba en un `useState` | "Ver detalle" abre `/proyectos/:id` y el proyecto se lee con `useParams`; el enlace se puede recargar o compartir | `Projects.js` |
 | **Página de error 404** | No existía | Cualquier ruta que no exista muestra una página propia (`path="*"`) | `NotFound.js`, `styles.css` |
 | **Formulario con useReducer** | Un `useState` para los campos, otro para los errores y otro para la confirmación | Un solo `useReducer` con las acciones `cambiar_campo`, `mostrar_errores`, `enviado` y `nuevo_mensaje` | `reducers/contactoReducer.js`, `ContactForm.js` |
+| **Formulario que envía por WhatsApp** | Los datos solo se guardaban en `localStorage` | Al enviar, se abre WhatsApp con el mensaje listo (nombre, correo, teléfono y proyecto) dirigido al número del equipo | `services/whatsappService.js`, `ContactForm.js`, `config.js`, `.env.example` |
 | **Filtros y paginación con useReducer** | Dos `useState` (filtros y página) | Un `useReducer`: al filtrar se vuelve a la página 1 en la misma acción | `reducers/proyectosReducer.js`, `Projects.js` |
 | **Historial del chat con useReducer** | `useState` en el Context | `useReducer` con función de inicialización (`init`) que lee el historial de `localStorage` | `reducers/chatReducer.js`, `PortfolioContext.js` |
 | **Ramas y merge en Git** | Todo en `main` | Rama `feature/router-reducer` unida a `main` con `git merge --no-ff` | Historial del repositorio |

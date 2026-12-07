@@ -1,9 +1,10 @@
 import { useContext, useReducer } from 'react';
-import { FaCheckCircle, FaPaperPlane } from 'react-icons/fa';
+import { FaCheckCircle, FaWhatsapp } from 'react-icons/fa';
 import { PortfolioContext } from '../context/PortfolioContext';
 import { esEntradaPermitida, esValido, validarContacto } from '../utils/validaciones';
 import { LIMITES_FORMULARIO } from '../config';
 import { contactoReducer, ESTADO_INICIAL_CONTACTO } from '../reducers/contactoReducer';
+import { abrirWhatsApp, hayWhatsApp } from '../services/whatsappService';
 import Input from './Input';
 
 // Formulario de contacto.
@@ -15,6 +16,9 @@ import Input from './Input';
 //
 // Estado: un solo useReducer con los campos, los errores y la confirmación
 // (ver reducers/contactoReducer.js). Cada cambio se hace con dispatch({ type: ... }).
+//
+// Envío: al validar, se abre WhatsApp con el mensaje ya escrito (services/whatsappService.js).
+// Sin número en el .env, funciona en modo demo.
 //
 // Seguridad: estos datos personales NUNCA se envían al modelo de IA
 // (se evita la fuga de datos / data leakage vista en clase).
@@ -48,7 +52,8 @@ function ContactForm() {
       return;
     }
 
-    addContacto({ ...form, correo: form.correo.trim() });
+    addContacto({ ...form, correo: form.correo.trim() }); // también queda guardado en localStorage
+    abrirWhatsApp(form); // se llama dentro del clic para que el navegador no bloquee la pestaña
     dispatch({ type: 'enviado', nombre: form.nombre.trim() });
   }
 
@@ -58,7 +63,11 @@ function ContactForm() {
       <section className="card contact contact--done">
         <FaCheckCircle className="contact__success-icon" />
         <h2>¡Gracias, {nombreEnviado}!</h2>
-        <p className="muted">Recibimos tu información correctamente. Te responderemos pronto a tu correo.</p>
+        <p className="muted">
+          {hayWhatsApp
+            ? 'Se abrió WhatsApp con tu mensaje listo. Solo presiona "Enviar" y te responderemos pronto.'
+            : 'Recibimos tu información correctamente (modo demo: no se abrió WhatsApp).'}
+        </p>
         <button type="button" className="btn" onClick={() => dispatch({ type: 'nuevo_mensaje' })}>
           Enviar otro mensaje
         </button>
@@ -69,7 +78,10 @@ function ContactForm() {
   return (
     <section className="card contact">
       <h2>Formulario de contacto</h2>
-      <p className="muted small">Todos los campos son obligatorios.</p>
+      <p className="muted small">
+        Todos los campos son obligatorios. Al enviar, se abrirá WhatsApp con tu mensaje listo.
+        {!hayWhatsApp && ' (Modo demo: sin número configurado).'}
+      </p>
 
       <form onSubmit={handleSubmit} noValidate className="contact__form">
         <div className="contact__row">
@@ -116,7 +128,7 @@ function ContactForm() {
         />
 
         <button type="submit" className="btn btn--block btn--lg">
-          <FaPaperPlane size={14} /> Enviar información
+          <FaWhatsapp size={16} /> Enviar por WhatsApp
         </button>
       </form>
     </section>
