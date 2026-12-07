@@ -18,6 +18,7 @@ Tecnología en Sistemas de Información
 4. [Características de las partes del sistema](#4-características-de-las-partes-del-sistema)
 5. [Inteligencia artificial: prompt engineering y seguridad](#5-inteligencia-artificial-prompt-engineering-y-seguridad)
 6. [Gestión del código con Git](#6-gestión-del-código-con-git)
+7. [Cambios de la última semana](#7-cambios-de-la-última-semana)
 
 ---
 
@@ -270,12 +271,12 @@ El system prompt (`construirSystemPrompt()` en `src/services/aiService.js`) usa 
 ## 6. Gestión del código con Git
 
 - **Repositorio:** <https://github.com/RIASLAB/portafolio>
-- **Trabajo en equipo:** los dos integrantes hacen commits alternados, cada uno desde su propia cuenta y con las partes que le corresponden según la distribución del trabajo.
-- **Ramas:** la base del proyecto se construyó en `main`. La migración a React Router y useReducer se hizo en la rama `feature/router-reducer`, donde trabajaron los dos, y luego se unió a `main` con `git merge`:
+- **Trabajo en equipo:** los dos integrantes hacen commits, cada uno desde su propia cuenta y con las partes que le corresponden según la distribución del trabajo.
+- **Ramas:** la base del proyecto se construyó en `main`. Para la migración a React Router y useReducer, Jhon trabajó en la rama `feature/router-reducer` (rutas, chat y formulario) y Luis sobre `main` (ruta dinámica, filtros y README). Al final la rama se unió a `main` con `git merge`, sin conflictos:
   ```bash
   git checkout -b feature/router-reducer   # crear la rama y cambiarse a ella
   git push -u origin feature/router-reducer
-  # ... commits de los dos integrantes ...
+  # ... commits de la rama ...
   git checkout main
   git merge --no-ff feature/router-reducer # unir la rama a main (con commit de merge)
   git push
@@ -283,3 +284,23 @@ El system prompt (`construirSystemPrompt()` en `src/services/aiService.js`) usa 
 - **Flujo de trabajo:** `git pull` → cambios → `git add .` → `git commit -m "mensaje descriptivo"` → `git push`.
 - **Convención de mensajes:** verbo en infinitivo y descripción corta del cambio (por ejemplo, *"Agregar detalle de proyecto en sidebar"*).
 - **Archivos excluidos** (`.gitignore`): `node_modules/`, `build/` y `.env`.
+
+---
+
+## 7. Cambios de la última semana
+
+Después del primer avance, el proyecto se actualizó con los temas vistos en las últimas clases: **React Router**, **useReducer** y **ramas en Git**.
+
+| Cambio | Antes | Ahora | Archivos |
+|---|---|---|---|
+| **Navegación con React Router** | La vista se elegía con un estado `vista` en el Context y renderizado condicional | Cada vista tiene su propia URL (`/`, `/proyectos`, `/stack`, `/contacto`, `/propuesta`) con `BrowserRouter`, `Routes` y `Route` | `index.js`, `App.js`, `config.js` |
+| **Menú con NavLink** | Botones que cambiaban el estado | `NavLink` resalta la opción activa; los botones de llamado a la acción usan `Link` | `Navbar.js`, `Footer.js`, `Home.js`, `ValueProposition.js` |
+| **Ruta dinámica del detalle** | El proyecto seleccionado se guardaba en un `useState` | "Ver detalle" abre `/proyectos/:id` y el proyecto se lee con `useParams`; el enlace se puede recargar o compartir | `Projects.js` |
+| **Página de error 404** | No existía | Cualquier ruta que no exista muestra una página propia (`path="*"`) | `NotFound.js`, `styles.css` |
+| **Formulario con useReducer** | Un `useState` para los campos, otro para los errores y otro para la confirmación | Un solo `useReducer` con las acciones `cambiar_campo`, `mostrar_errores`, `enviado` y `nuevo_mensaje` | `reducers/contactoReducer.js`, `ContactForm.js` |
+| **Filtros y paginación con useReducer** | Dos `useState` (filtros y página) | Un `useReducer`: al filtrar se vuelve a la página 1 en la misma acción | `reducers/proyectosReducer.js`, `Projects.js` |
+| **Historial del chat con useReducer** | `useState` en el Context | `useReducer` con función de inicialización (`init`) que lee el historial de `localStorage` | `reducers/chatReducer.js`, `PortfolioContext.js` |
+| **Ramas y merge en Git** | Todo en `main` | Rama `feature/router-reducer` unida a `main` con `git merge --no-ff` | Historial del repositorio |
+
+**Nueva dependencia:** `react-router` 7 (compatible con React 18). Después de bajar los cambios hay que ejecutar `npm install`.
+

@@ -58,7 +58,7 @@
     "id": 6,
     "titulo": "Portafolio con asistente de IA",
     "categoria": "IA",
-    "tecnologia": "React · Vite · Gemini API",
+    "tecnologia": "React · React Router · Gemini API",
     "anio": 2026,
     "estado": "Terminado",
     "descripcion": "Este mismo sitio: portafolio del equipo en React con paginación, filtros, Context API y un asistente conversacional conectado a un modelo de IA.",
